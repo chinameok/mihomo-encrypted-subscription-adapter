@@ -9,13 +9,15 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
+
+	"golang.org/x/term"
 
 	"github.com/chinameok/mihomo-encrypted-subscription-adapter/internal/controller"
 	"github.com/chinameok/mihomo-encrypted-subscription-adapter/internal/credentials"
@@ -144,9 +146,20 @@ func fail(mgr runtime.Manager, class string, err error) error {
 	return err
 }
 
+var (
+	isTerminal   = term.IsTerminal
+	readPassword = term.ReadPassword
+)
+
 func readLine(prompt string) (string, error) {
-	fmt.Fprint(os.Stderr, prompt)
-	s := bufio.NewScanner(os.Stdin)
+	return readLineFrom(os.Stdin, os.Stderr, prompt)
+}
+
+func readLineFrom(in io.Reader, promptOut io.Writer, prompt string) (string, error) {
+	if prompt != "" {
+		fmt.Fprint(promptOut, prompt)
+	}
+	s := bufio.NewScanner(in)
 	if !s.Scan() {
 		if err := s.Err(); err != nil {
 			return "", err
@@ -157,34 +170,37 @@ func readLine(prompt string) (string, error) {
 }
 
 func readSecret(prompt string) (string, error) {
-	// The CLI deliberately avoids accepting secrets as arguments. When stdin is
-	// a terminal, temporarily disable echo so the value is not displayed or
-	// copied into terminal scrollback. launchd and automation use the protected
-	// file/keychain store instead, so non-terminal stdin remains supported.
-	if info, err := os.Stdin.Stat(); err == nil && info.Mode()&os.ModeCharDevice != 0 {
-		fmt.Fprint(os.Stderr, prompt)
-		if err := setTerminalEcho(false); err != nil {
-			return "", fmt.Errorf("hide terminal input: %w", err)
-		}
-		defer func() {
-			_ = setTerminalEcho(true)
-			fmt.Fprintln(os.Stderr)
-		}()
-		return readLine("")
-	}
-	return readLine(prompt)
+	return readSecretFrom(os.Stdin, os.Stderr, prompt)
 }
 
-func setTerminalEcho(enabled bool) error {
-	mode := "-echo"
-	if enabled {
-		mode = "echo"
+func readSecretFrom(in *os.File, promptOut io.Writer, prompt string) (string, error) {
+	// The CLI deliberately avoids accepting secrets as arguments. When stdin is
+	// a terminal, disable echo in-process via golang.org/x/term so the value is
+	// not displayed or copied into terminal scrollback and no external stty
+	// binary is required (e.g. OpenWrt BusyBox or Windows). Non-terminal stdin
+	// remains supported for redirected input.
+	if in == nil {
+		return "", errors.New("no input")
 	}
-	cmd := exec.Command("stty", mode)
-	cmd.Stdin = os.Stdin
-	cmd.Stdout = nil
-	cmd.Stderr = nil
-	return cmd.Run()
+	fd := int(in.Fd())
+	if isTerminal(fd) {
+		if prompt != "" {
+			fmt.Fprint(promptOut, prompt)
+		}
+		raw, err := readPassword(fd)
+		fmt.Fprintln(promptOut)
+		if err != nil {
+			clear(raw)
+			if errors.Is(err, io.EOF) {
+				return "", errors.New("no input")
+			}
+			return "", fmt.Errorf("hide terminal input: %w", err)
+		}
+		value := strings.TrimSpace(string(raw))
+		clear(raw)
+		return value, nil
+	}
+	return readLineFrom(in, promptOut, prompt)
 }
 
 func defaultRoot() string {
