@@ -8,7 +8,7 @@ import sys
 import tarfile
 
 
-TARGETS = ("darwin-arm64", "linux-amd64", "windows-amd64.exe")
+TARGETS = ("darwin-arm64", "linux-amd64", "linux-arm64", "windows-amd64.exe")
 
 
 def verify(directory: Path, version: str) -> None:
@@ -25,7 +25,7 @@ def verify(directory: Path, version: str) -> None:
     }
     expected = set(packages) | {f"{name}.sha256" for name in packages}
     if {entry.name for entry in directory.iterdir()} != expected:
-        raise ValueError("expected exactly three archives and their three checksums")
+        raise ValueError("expected exactly four archives and their four checksums")
     for name, binary in packages.items():
         archive = directory / name
         checksum = directory / f"{name}.sha256"
