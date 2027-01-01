@@ -7,7 +7,7 @@ repository.
 ## Prerequisites
 
 - Go 1.26 or newer for local development (matching go.mod). CI and release
-  builds pin Go 1.26.10 so the vulnerability scan uses a patched standard
+  builds pin Go 1.26.12 so the vulnerability scan uses a patched standard
   library.
 - Git and a working shell.
 - Optional: mise or another local tool version manager.
