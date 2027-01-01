@@ -6,8 +6,9 @@ repository.
 
 ## Prerequisites
 
-- Go 1.22 or newer for local development. CI and release builds pin Go
-  1.26.10 so the vulnerability scan uses a patched standard library.
+- Go 1.26 or newer for local development (matching go.mod). CI and release
+  builds pin Go 1.26.10 so the vulnerability scan uses a patched standard
+  library.
 - Git and a working shell.
 - Optional: mise or another local tool version manager.
 
@@ -114,8 +115,8 @@ files, and publishes GitHub build provenance for each archive. A tagged CI
 release artifact is the preferred input for the Mac canary; it keeps the
 installed binary tied to a reviewed source tag and the workflow evidence.
 
-Both validation and publishing download the combined three-platform package
-set and verify the exact six files (three archives and three checksums). Each
+Both validation and publishing download the combined four-platform package
+set and verify the exact eight files (four archives and four checksums). Each
 archive must contain only its correctly named, nonempty binary; Windows uses
 `.exe`. The verification job also checks GitHub provenance against this
 repository, `.github/workflows/release.yml`, and the selected source commit

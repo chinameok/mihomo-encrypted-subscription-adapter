@@ -107,6 +107,7 @@ password into shell history, an issue, or a chat transcript.
 | --- | --- | --- |
 | macOS Apple Silicon (`darwin/arm64`) | Primary target | Requires a user-authorized Mac acceptance run |
 | Linux (`linux/amd64`) | CI cross-build target | No hosted service or VPN validation |
+| Linux ARM64 (`linux/arm64`) | CI cross-build target | Static build (`CGO_ENABLED=0`); no hosted service or VPN validation |
 | Windows (`windows/amd64`) | CI cross-build target | No Windows runtime commitment in 1.x |
 
 The adapter is designed to work with a Mihomo provider file and controller,

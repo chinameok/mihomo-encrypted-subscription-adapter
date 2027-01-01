@@ -51,12 +51,12 @@ class VerifyReleaseArtifactsTests(unittest.TestCase):
 
     def test_missing_artifact(self):
         self.archives[0].unlink()
-        with self.assertRaisesRegex(ValueError, "exactly three"):
+        with self.assertRaisesRegex(ValueError, "exactly four"):
             self.verify()
 
     def test_extra_staged_binary(self):
         (self.directory / "stage").mkdir()
-        with self.assertRaisesRegex(ValueError, "exactly three"):
+        with self.assertRaisesRegex(ValueError, "exactly four"):
             self.verify()
 
     def test_wrong_checksum(self):
@@ -85,6 +85,12 @@ class VerifyReleaseArtifactsTests(unittest.TestCase):
         self.write_archive(self.archives[0], "mihomo-subscription-adapter-darwin-arm64", content=b"")
         with self.assertRaisesRegex(ValueError, "nonempty regular binary"):
             self.verify()
+
+    def test_includes_linux_arm64_target(self):
+        self.assertIn("linux-arm64", VERIFIER.TARGETS)
+        self.assertTrue(
+            (self.directory / f"mihomo-subscription-adapter-linux-arm64-{self.version}.tar.gz").is_file()
+        )
 
     def test_invalid_version(self):
         self.version = "../main"
