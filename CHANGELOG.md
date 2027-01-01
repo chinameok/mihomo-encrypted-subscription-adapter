@@ -6,6 +6,8 @@ published on GitHub.
 
 ## [Unreleased]
 
+## [0.1.1] - 2027-01-02
+
 ### Added
 
 - `linux/arm64` static cross-build (`CGO_ENABLED=0`) and release archive
@@ -23,6 +25,7 @@ published on GitHub.
 - Release publishing now requires package and provenance verification and an
   unambiguous existing version tag. Validation creates only Actions artifacts
   and attestations, without creating a tag or formal release.
+- CI and release builds now use Go `1.26.12` (patched standard library).
 
 ## [0.1.0] - 2026-10-31
 
@@ -35,5 +38,6 @@ published on GitHub.
   status, disable/enable commands, and a macOS LaunchAgent template.
 - Public CI, cross-build and release workflows with checksums.
 
-[unreleased]: https://github.com/chinameok/mihomo-encrypted-subscription-adapter/compare/v0.1.0...HEAD
+[unreleased]: https://github.com/chinameok/mihomo-encrypted-subscription-adapter/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/chinameok/mihomo-encrypted-subscription-adapter/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/chinameok/mihomo-encrypted-subscription-adapter/releases/tag/v0.1.0
